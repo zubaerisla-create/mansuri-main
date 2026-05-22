@@ -1,13 +1,17 @@
 import axios, { AxiosInstance } from 'axios';
+import { Alert } from 'react-native';
 import {
-  AddCarPayload,
-  AddToCartPayload,
-  CarListResponse,
-  CarResponse,
-  CartResponse,
-  MenuResponse,
-  OrderDetailResponse,
-  UpdateCartPayload
+    AddCarPayload,
+    AddToCartPayload,
+    CarListResponse,
+    CarResponse,
+    CartResponse,
+    MenuResponse,
+    OrderDetailResponse,
+    SupportTicketPayload,
+    SupportTicketResponse,
+    UpdateCartPayload,
+    UpdateProfileRequest,
 } from '../types';
 
 export class ApiError extends Error {
@@ -75,6 +79,16 @@ class ApiService {
         }
 
         console.log('API DEBUG:', config.method?.toUpperCase(), config.url);
+        // Log full request URL including query params for easier comparison with Postman
+        try {
+          const base = config.baseURL || '';
+          const url = config.url || '';
+          const paramsString = config.params ? new URLSearchParams(config.params).toString() : '';
+          console.log('➡️ Full Request:', base + url + (paramsString ? `?${paramsString}` : ''));
+        } catch (e) {
+          // ignore URLSearchParams errors for non-serializable params
+        }
+
         // Extract Authorization header to console log it
         let authHeader = 'NONE';
         if (config.headers) {
@@ -106,6 +120,34 @@ class ApiService {
           message: error.message
         });
 
+        // Determine user-friendly message based on status code
+        let userMessage = 'An unexpected error occurred.';
+        if (error.response?.status) {
+          switch (error.response.status) {
+            case 401:
+              userMessage = 'Unauthorized access. Please log in again.';
+              break;
+            case 403:
+              userMessage = 'Forbidden. You do not have permission to perform this action.';
+              break;
+            case 404:
+              userMessage = 'Requested resource not found.';
+              break;
+            case 500:
+              userMessage = 'Server error. Please try again later.';
+              break;
+            default:
+              userMessage = error.response?.data?.message || userMessage;
+          }
+        } else if (error.message === 'Network Error') {
+          userMessage = 'Network error. Please check your internet connection.';
+        }
+
+        if (!error.config?._silentError) {
+          Alert.alert('Error', userMessage, [{ text: 'OK' }]);
+        }
+
+        // Optionally, you could also handle token removal on 401
         if (error.response?.status === 401) {
           console.warn('Unauthorized request detected. Token might be invalid.');
         }
@@ -142,14 +184,41 @@ class ApiService {
     return response.data;
   }
 
-  async getProfile() {
-    const response = await this.api.get('/api/v1/customer/profile/');
+  async getProfile(options: { showErrorAlert?: boolean } = {}) {
+    const response = await this.api.get('/api/v1/customer/profile/', {
+      _silentError: options.showErrorAlert === false,
+    } as any);
     return response.data;
   }
 
-  async updateProfile(data: { full_name?: string; username?: string; email?: string }) {
-    const response = await this.api.patch('/api/v1/customer/profile/', data);
+  async updateProfile(data: UpdateProfileRequest) {
+    const hasAvatarFile = data.avatar && typeof data.avatar === 'object';
+    const payload = hasAvatarFile ? this.buildProfileFormData(data) : data;
+    const response = await this.api.patch('/api/v1/customer/profile/', payload, hasAvatarFile ? {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    } : undefined);
     return response.data;
+  }
+
+  private buildProfileFormData(data: UpdateProfileRequest) {
+    const formData = new FormData();
+
+    Object.entries(data).forEach(([key, value]) => {
+      if (value === undefined || value === null || value === '') {
+        return;
+      }
+
+      if (key === 'avatar' && typeof value === 'object') {
+        formData.append('avatar', value as any);
+        return;
+      }
+
+      formData.append(key, String(value));
+    });
+
+    return formData;
   }
 
   async changePhoneRequest(phone: string) {
@@ -172,14 +241,25 @@ class ApiService {
     return response.data;
   }
 
+  // Support APIs
+  async submitSupportTicket(payload: SupportTicketPayload): Promise<SupportTicketResponse> {
+    const response = await this.api.post('/api/v1/support/tickets/', payload, {
+      _silentError: true,
+    } as any);
+    return response.data;
+  }
+
   // Restaurant APIs
   async searchRestaurants(query: string = '') {
+    // If query is empty, omit hard-coded user location so the server
+    // returns the default (same behavior as a raw GET in Postman).
+    const params: any = {};
+    if (query && query.trim() !== '') {
+      params.q = query;
+    }
+
     const response = await this.api.get('/api/v1/restaurants/search/', {
-      params: {
-        q: query,
-        user_lat: 23.7218,
-        user_lon: 90.4993
-      },
+      params,
       _skipAuth: true
     } as any);
     return response.data;
@@ -482,8 +562,10 @@ class ApiService {
 
   // --- Order APIs ---
 
-  async getOrders(): Promise<any> {
-    const response = await this.api.get('/api/v1/orders/');
+  async getOrders(options: { showErrorAlert?: boolean } = {}): Promise<any> {
+    const response = await this.api.get('/api/v1/orders/', {
+      _silentError: options.showErrorAlert === false,
+    } as any);
     return response.data;
   }
 

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from './useRedux';
 
-import { Alert } from 'react-native';
-import { getProfile, logoutUser, otpLogin, sendOTP, updateProfile, employeeLogin, clearError } from '../features/auth/authSlice';
 import { useRouter } from 'expo-router';
+import { Alert } from 'react-native';
+import { clearError, employeeLogin, getProfile, logoutUser, otpLogin, sendOTP, updateProfile } from '../features/auth/authSlice';
 import { changePhoneRequest, verifyNewPhone } from '../store/slices/customerSlice';
 
 export const useAuth = () => {
@@ -59,9 +59,15 @@ export const useAuth = () => {
     }
   };
 
-  const handleUpdateProfile = async (data: { full_name?: string; username?: string; email?: string }) => {
+  const handleUpdateProfile = async (data: {
+    full_name?: string;
+    username?: string;
+    email?: string;
+    phone?: string;
+    avatar?: string | { uri: string; name: string; type: string };
+  }) => {
     setLoading(true);
-    const result = await dispatch(updateProfile(data)); 
+    const result = await dispatch(updateProfile(data));
     setLoading(false);
 
     if (updateProfile.fulfilled.match(result)) {

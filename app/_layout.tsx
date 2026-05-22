@@ -14,7 +14,7 @@ import "../global.css";
 SplashScreen.preventAutoHideAsync();
 
 function InitialLayout() {
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const { isAuthenticated, isHydrated } = useAppSelector((state) => state.auth);
   const segments = useSegments();
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -22,10 +22,9 @@ function InitialLayout() {
 
   useEffect(() => {
     // Restore authentication state
-    dispatch(loadStoredAuth() as any);
-
     const prepare = async () => {
       try {
+        await dispatch(loadStoredAuth() as any);
         // Wait for a bit to show splash
         await new Promise(resolve => setTimeout(resolve, 2000));
       } catch (e) {
@@ -40,7 +39,7 @@ function InitialLayout() {
   }, []);
 
   useEffect(() => {
-    if (!appReady) return;
+    if (!appReady || !isHydrated) return;
 
     const inAuthGroup = segments[0] === '(auth)' || segments[0] === undefined;
 
@@ -51,9 +50,9 @@ function InitialLayout() {
       // If not logged in and in protected screens, go to login
       router.replace('/(auth)/phone-number');
     }
-  }, [isAuthenticated, segments, appReady]);
+  }, [isAuthenticated, isHydrated, segments, appReady]);
 
-  if (!appReady) {
+  if (!appReady || !isHydrated) {
     return (
       <View className="flex-1 justify-center items-center bg-[#FF5101]">
         <Image

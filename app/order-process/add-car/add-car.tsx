@@ -58,7 +58,7 @@ export default function AddCarScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="dark-content" backgroundColor="#d47979" />
 
       {/* Header */}
       <View style={styles.header}>

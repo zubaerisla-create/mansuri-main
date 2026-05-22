@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   Alert 
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useCart } from '@/src/hooks/useCart';
 import api from '@/src/services/api';
@@ -21,6 +21,7 @@ import { MenuItem, MenuResponse, ModifierGroup, ModifierOption } from '@/src/typ
 type SpicyLevel = 'None' | 'Hot' | 'Extra Hot';
 
 export default function ItemDetail() {
+  const { top, bottom } = useSafeAreaInsets();
   const router = useRouter();
   const params = useLocalSearchParams<{ 
     id?: string; 
@@ -239,10 +240,11 @@ export default function ItemDetail() {
   const total = calculateTotal;
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <View style={{ flex: 1, backgroundColor: 'white' }}>
       <ScrollView 
         showsVerticalScrollIndicator={false}
         className="flex-1"
+        contentContainerStyle={{ paddingBottom: bottom + 40 }}
       >
         {/* Item Image */}
         <Image
@@ -361,7 +363,7 @@ export default function ItemDetail() {
       {/* Back Button */}
       <TouchableOpacity
         onPress={() => router.back()}
-        className="absolute top-12 left-4 bg-white p-3 rounded-full shadow-lg"
+        style={{ position: 'absolute', top: top + 8, left: 16, backgroundColor: 'white', padding: 12, borderRadius: 9999, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 5 }}
       >
         <Feather name="arrow-left" size={24} color="#000" />
       </TouchableOpacity>
@@ -380,6 +382,6 @@ export default function ItemDetail() {
           </View>
         )}
       </TouchableOpacity>
-    </SafeAreaView>
+    </View>
   );
 }

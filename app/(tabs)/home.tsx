@@ -6,12 +6,12 @@ import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  ScrollView,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    FlatList,
+    Image,
+    ScrollView,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -54,8 +54,21 @@ export default function HomeScreen() {
       setLoading(true);
       setError("");
       const res = await api.searchRestaurants(query);
-      setRestaurants(res?.data || []);
-      setMeta(res?.meta || null);
+      // response logged in api service; normalize payload below
+
+      // Normalize response shapes from the API. Some endpoints may return
+      // the list directly, or wrapped under `data`, or double-wrapped.
+      let restaurantsData: any[] = [];
+      if (Array.isArray(res)) {
+        restaurantsData = res;
+      } else if (Array.isArray(res?.data)) {
+        restaurantsData = res.data;
+      } else if (Array.isArray(res?.data?.data)) {
+        restaurantsData = res.data.data;
+      }
+
+      setRestaurants(restaurantsData);
+      setMeta(res?.meta || res?.data?.meta || null);
     } catch (err: any) {
       setError(err?.message || "Failed to fetch restaurants");
       setRestaurants([]);
@@ -93,6 +106,8 @@ export default function HomeScreen() {
     <SafeAreaView className="flex-1 bg-white">
       <Header onSearch={handleSearch} />
 
+      
+
       <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
         
         {/* Categories Section */}
@@ -129,11 +144,16 @@ export default function HomeScreen() {
         </View>
 
         <View className="px-4 mt-6 pb-6">
-          <View className="flex-row justify-between p-2">
+          <View className="flex-row justify-between items-center p-2">
             <Text className="text-xl font-bold text-black mb-3">
               {t('nearbyRestaurants')}
             </Text>
-            <Feather name="map-pin" size={20} color="#4169E1" />
+            <TouchableOpacity 
+              onPress={() => router.push('/explore/map')}
+              activeOpacity={0.7}
+            >
+              <Feather name="map-pin" size={20} color="#4169E1" />
+            </TouchableOpacity>
           </View>
 
           {meta?.total !== undefined && (
@@ -184,7 +204,7 @@ export default function HomeScreen() {
                     {/* Details on the right side */}
                     <View className="flex-1 ">
                       <Text className="text-lg font-bold text-black" numberOfLines={1}>
-                        {item.brand_name || item.name}
+                        {item.restaurant_name || item.brand_name || item.name}
                       </Text>
                       <Text className="text-sm text-gray-600 mt-1" numberOfLines={2}>
                         {item.short_description || item.category_name}

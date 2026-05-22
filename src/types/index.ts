@@ -19,6 +19,7 @@ export interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isHydrated: boolean;
   error: string | null;
 }
 
@@ -51,6 +52,12 @@ export interface UpdateProfileRequest {
   full_name?: string;
   username?: string;
   email?: string;
+  phone?: string;
+  avatar?: string | {
+    uri: string;
+    name: string;
+    type: string;
+  };
 }
 
 export interface ApiResponse<T = any> {
@@ -59,6 +66,38 @@ export interface ApiResponse<T = any> {
   data: T;
   token?: string;
   user?: User;
+}
+
+// --- Support Types ---
+
+export interface SupportTicketPayload {
+  full_name: string;
+  email: string;
+  description: string;
+  order?: string | null;
+}
+
+export interface SupportTicket {
+  id: string;
+  full_name: string;
+  email: string;
+  description: string;
+  order: string | null;
+  status: string;
+  is_viewed: boolean;
+  admin_reply: string;
+  replied_at: string | null;
+  created_at: string;
+}
+
+export interface SupportTicketResponse {
+  success: boolean;
+  message: string;
+  data: SupportTicket;
+  errors: any;
+  meta: {
+    timestamp: string;
+  };
 }
 
 // --- Menu Types ---

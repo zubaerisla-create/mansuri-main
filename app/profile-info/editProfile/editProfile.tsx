@@ -1,31 +1,32 @@
-import React, { useState } from 'react';
-import {
-  View,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Image,
-  SafeAreaView,
-  StatusBar,
-  Dimensions,
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  ScrollView,
-  Platform,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Link, router } from 'expo-router';
 import { AppText as Text } from "@/src/components/AppText";
-import { useTranslation } from "@/src/hooks/useTranslation";
 import { useAuth } from '@/src/hooks/useAuth';
+import { useTranslation } from "@/src/hooks/useTranslation";
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import { Link, router } from 'expo-router';
+import { useState } from 'react';
+import {
+    ActivityIndicator,
+    Alert,
+    Dimensions,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    SafeAreaView,
+    ScrollView,
+    StatusBar,
+    StyleSheet,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 
 const { width, height } = Dimensions.get('window');
 
 // Responsive scaling functions with TypeScript types
 const scale = (size: number): number => (width / 375) * size;
 const verticalScale = (size: number): number => (height / 812) * size;
-const moderateScale = (size: number, factor: number = 0.5): number => 
+const moderateScale = (size: number, factor: number = 0.5): number =>
   size + (scale(size) - size) * factor;
 
 export default function EditProfile() {
@@ -35,6 +36,59 @@ export default function EditProfile() {
   const [fullName, setFullName] = useState<string>(user?.full_name || '');
   const [username, setUsername] = useState<string>(user?.username || '');
   const [email, setEmail] = useState<string>(user?.email || '');
+  const [avatarAsset, setAvatarAsset] = useState<ImagePicker.ImagePickerAsset | null>(null);
+
+  const avatarUri = avatarAsset?.uri || user?.avatar || 'https://i.pravatar.cc/300';
+
+  const getAvatarUpload = (asset: ImagePicker.ImagePickerAsset) => ({
+    uri: asset.uri,
+    name: asset.fileName || `profile-${Date.now()}.jpg`,
+    type: asset.mimeType || 'image/jpeg',
+  });
+
+  const getProfilePayload = (asset?: ImagePicker.ImagePickerAsset) => {
+    const displayName = fullName.trim() || user?.full_name || 'User';
+    const rawUsername = (username || user?.username || displayName || user?.phone || 'user').trim();
+    const cleanUsername = rawUsername
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_+|_+$/g, '');
+
+    return {
+      full_name: displayName,
+      username: cleanUsername || `user_${Date.now()}`,
+      email: email.trim(),
+      avatar: asset ? getAvatarUpload(asset) : user?.avatar || undefined,
+    };
+  };
+
+  const handlePickAvatar = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      Alert.alert('Permission required', 'Please allow photo library access to change your profile image.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (!result.canceled && result.assets?.[0]) {
+      const selectedAsset = result.assets[0];
+      setAvatarAsset(selectedAsset);
+
+      const success = await updateProfile(getProfilePayload(selectedAsset));
+
+      if (!success) {
+        setAvatarAsset(null);
+      }
+    }
+  };
 
   const handleSave = async () => {
     if (!fullName.trim()) {
@@ -42,11 +96,7 @@ export default function EditProfile() {
       return;
     }
 
-    const success = await updateProfile({
-      full_name: fullName,
-      username: username || fullName.split(' ')[0], // Default username if empty
-      email: email,
-    });
+    const success = await updateProfile(getProfilePayload(avatarAsset || undefined));
 
     if (success) {
       router.back();
@@ -57,11 +107,11 @@ export default function EditProfile() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
-      <KeyboardAvoidingView 
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
-        <ScrollView 
+        <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -78,11 +128,15 @@ export default function EditProfile() {
           <View style={styles.profilePicContainer}>
             <Image
               source={{
-                uri: user?.avatar || 'https://i.pravatar.cc/300',
+                uri: avatarUri,
               }}
               style={styles.profileImage}
             />
-            <TouchableOpacity style={styles.editAvatarButton}>
+            <TouchableOpacity
+              style={styles.editAvatarButton}
+              onPress={handlePickAvatar}
+              disabled={isLoading}
+            >
               <Ionicons name="pencil" size={scale(18)} color="#fff" />
             </TouchableOpacity>
           </View>
@@ -141,8 +195,8 @@ export default function EditProfile() {
             </View>
 
             {/* Save Button */}
-            <TouchableOpacity 
-              style={[styles.saveButton, isLoading && styles.saveButtonDisabled]} 
+            <TouchableOpacity
+              style={[styles.saveButton, isLoading && styles.saveButtonDisabled]}
               onPress={handleSave}
               disabled={isLoading}
             >

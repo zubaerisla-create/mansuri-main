@@ -37,24 +37,9 @@ interface Country {
 
 const COUNTRIES: Country[] = [
   { code: 'SA', name: 'Saudi Arabia',        dialCode: '+966', flag: '🇸🇦', minDigits: 9,  maxDigits: 9,  example: '501234567'   },
-  { code: 'US', name: 'United States',        dialCode: '+1',   flag: '🇺🇸', minDigits: 10, maxDigits: 10, example: '2025551234'  },
-  { code: 'GB', name: 'United Kingdom',       dialCode: '+44',  flag: '🇬🇧', minDigits: 10, maxDigits: 11, example: '7911123456'  },
-  { code: 'AE', name: 'United Arab Emirates', dialCode: '+971', flag: '🇦🇪', minDigits: 9,  maxDigits: 9,  example: '501234567'   },
-  { code: 'IN', name: 'India',                dialCode: '+91',  flag: '🇮🇳', minDigits: 10, maxDigits: 10, example: '9123456789'  },
-  { code: 'PK', name: 'Pakistan',             dialCode: '+92',  flag: '🇵🇰', minDigits: 10, maxDigits: 10, example: '3001234567'  },
-  { code: 'EG', name: 'Egypt',                dialCode: '+20',  flag: '🇪🇬', minDigits: 10, maxDigits: 10, example: '1012345678'  },
-  { code: 'JO', name: 'Jordan',               dialCode: '+962', flag: '🇯🇴', minDigits: 9,  maxDigits: 9,  example: '791234567'   },
-  { code: 'KW', name: 'Kuwait',               dialCode: '+965', flag: '🇰🇼', minDigits: 8,  maxDigits: 8,  example: '51234567'    },
-  { code: 'QA', name: 'Qatar',                dialCode: '+974', flag: '🇶🇦', minDigits: 8,  maxDigits: 8,  example: '33123456'    },
-  { code: 'BH', name: 'Bahrain',              dialCode: '+973', flag: '🇧🇭', minDigits: 8,  maxDigits: 8,  example: '36001234'    },
-  { code: 'OM', name: 'Oman',                 dialCode: '+968', flag: '🇴🇲', minDigits: 8,  maxDigits: 8,  example: '91234567'    },
+ 
   { code: 'BD', name: 'Bangladesh',           dialCode: '+880', flag: '🇧🇩', minDigits: 10, maxDigits: 10, example: '1712345678'  },
-  { code: 'TR', name: 'Turkey',               dialCode: '+90',  flag: '🇹🇷', minDigits: 10, maxDigits: 10, example: '5321234567'  },
-  { code: 'DE', name: 'Germany',              dialCode: '+49',  flag: '🇩🇪', minDigits: 10, maxDigits: 11, example: '15123456789' },
-  { code: 'FR', name: 'France',               dialCode: '+33',  flag: '🇫🇷', minDigits: 9,  maxDigits: 9,  example: '612345678'   },
-  { code: 'AU', name: 'Australia',            dialCode: '+61',  flag: '🇦🇺', minDigits: 9,  maxDigits: 9,  example: '412345678'   },
-  { code: 'CA', name: 'Canada',               dialCode: '+1',   flag: '🇨🇦', minDigits: 10, maxDigits: 10, example: '4161234567'  },
-  { code: 'NG', name: 'Nigeria',              dialCode: '+234', flag: '🇳🇬', minDigits: 10, maxDigits: 10, example: '8031234567'  },
+ 
 ];
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

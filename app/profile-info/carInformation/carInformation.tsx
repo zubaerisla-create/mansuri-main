@@ -181,6 +181,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
+    paddingTop: 40,
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
